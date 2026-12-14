@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.2
+
+Show a saved syllabus answer with its source before model setup. Report local import progress and let students retry a stalled file after 60 seconds. The plugin remains at 0.1.0.
+
 ## 1.0.1
 
 - Clear stale reading status after a failed browser question or material import while preserving the error, question, saved class and cancellation behavior.

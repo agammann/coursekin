@@ -1,5 +1,9 @@
 # Verification
 
+## 1.0.2 checks
+
+On Linux, all eight browser workspace unit tests passed. A focused check verified the saved syllabus example and exercised successful and timed-out reads with synthetic inputs. The Python suite passed 18 tests with one skip using the available pypdf 6.21.4. The release workflow checks the pinned dependencies.
+
 ## November 17 1.0.1 checks
 
 The existing public Site 6 completed one actual Qwen 3 4B device answer using the original fictional syllabus. It correctly returned 40 percent for the final exam and exposed the matching source passage. A class backup and reload retained the class. Device mode remains experimental. Verify model answers against the material.
