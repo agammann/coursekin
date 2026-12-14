@@ -19,6 +19,15 @@
         <p class="eyebrow">YOUR CLASS. YOUR MATERIALS.</p>
         <h1 id="title">A little help.<br>A lot more <em>understanding.</em></h1>
         <p class="lead">Name your class. Add your textbook and syllabus. Ask the questions that get you unstuck.</p>
+        <h2>Saved example · Fictional Biology 101</h2>
+        <p>How much is the final exam worth?</p>
+        <p><strong>The final exam counts for 40 percent of your grade. [1]</strong></p>
+        <details>
+          <summary>[1] Check the source · practice-syllabus.md, lines 5–6</summary>
+          <blockquote>Grading: weekly quizzes 20 percent, lab reports 40 percent,
+            and the final exam 40 percent.</blockquote>
+        </details>
+        <p class="detail">You can read this example offline. To generate new answers on this device, you need compatible WebGPU graphics and a model download.</p>
       </div>
       <section class="study" aria-label="Your study space">
         <div class="section-heading"><h2>Your study space</h2><p>Materials and conversations are saved on this device. Choose where answers are generated, and export a backup before clearing browser data.</p></div>
@@ -26,7 +35,7 @@
         <fieldset id="answer-options"><legend>Where to generate answers</legend><label><input type="radio" name="answer-mode" value="device" checked>On this device</label><label><input type="radio" name="answer-mode" value="hosted">OpenAI with your key</label><p class="detail">Device models are experimental and can make basic reasoning errors. Hosted answers use your own API billing account. Every answer still needs source review.</p></fieldset>
         <div id="model-panel"><h3>Runs on your device</h3><label>Browser model<select id="model-select"></select></label><button type="button" id="download-model" class="button secondary">Download model</button><button type="button" id="stop-download" hidden>Stop download</button><progress id="model-progress" max="1" value="0" hidden></progress><p id="model-status" role="status"></p><p class="detail">First download needs storage and a compatible WebGPU graphics device. Model files come from public hosts; your prompts stay on this device. Coursekin never switches to paid answers automatically.</p></div>
         <div id="hosted-panel" hidden><h3>Use your own OpenAI account</h3><label>Hosted model<select id="hosted-model"><option value="gpt-5.4">GPT-5.4</option><option value="gpt-5.4-mini">GPT-5.4 mini</option></select></label><label>Your OpenAI API key<input id="hosted-key" type="password" autocomplete="off" spellcheck="false" placeholder="sk-…"></label><button id="clear-key" type="button">Clear key</button><p class="detail">Your question, up to six selected excerpts and the last four conversation messages pass through Coursekin to OpenAI. Usage is billed to your API account. The key stays in tab memory and clears on reload or switching to device mode; it is excluded from class backups. Requests use store: false; OpenAI's data policies still apply.</p></div>
-        <div class="study-columns"><section><h3>Class materials</h3><label>Add textbook or syllabus<input id="materials" type="file" multiple accept=".pdf,.txt,.md,.docx"></label><p class="detail">PDF, DOCX, TXT or Markdown, up to 25 MB per file. Scanned PDFs need OCR first.</p><ul id="documents"></ul><button type="button" id="backup">Export class backup</button><label class="detail">Import class backup<input id="restore" type="file" accept=".json"></label><button type="button" id="delete-class">Delete this class</button></section>
+        <div class="study-columns"><section><h3>Class materials</h3><label>Add textbook or syllabus<input id="materials" type="file" multiple accept=".pdf,.txt,.md,.docx"></label><p id="import-status" role="status" style="overflow-wrap:anywhere"></p><p class="detail">PDF, DOCX, TXT or Markdown, up to 25 MB per file. Scanned PDFs need OCR first.</p><ul id="documents"></ul><button type="button" id="backup">Export class backup</button><label class="detail">Import class backup<input id="restore" type="file" accept=".json"></label><button type="button" id="delete-class">Delete this class</button></section>
         <section><h3>Ask about your materials</h3><div id="conversation" aria-live="polite"></div><form id="question-form"><label>Your question<textarea id="question" required maxlength="2000" rows="3" placeholder="How is the final grade calculated?"></textarea></label><button id="ask" class="button primary">Ask Coursekin</button><button type="button" id="stop-answer" hidden>Stop answer</button></form><p id="task-status" role="status"></p><p id="study-error" role="alert"></p></section></div>
       </section>
     </section>

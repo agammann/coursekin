@@ -10,9 +10,9 @@ async function database(){if(db)return db;db=await new Promise((resolve,reject)=
 async function transact(mode,operation){const db=await database();return new Promise((resolve,reject)=>{const t=db.transaction('classes',mode);const r=operation(t.objectStore('classes'));let result;r.onsuccess=()=>result=r.result;t.oncomplete=()=>resolve(result);const failed=()=>reject(t.error||Error('Browser storage could not save this change. Your saved class is unchanged.'));t.onerror=failed;t.onabort=failed;});}
 async function save(c){await transact('readwrite',store=>store.put(c));const index=classes.findIndex(item=>item.id===c.id);if(index<0)classes.push(c);else classes[index]=c;}
 function updateAnswerControls(){const loading=modelPhase==='loading';for(const radio of document.querySelectorAll('[name="answer-mode"]'))radio.disabled=busy||loading;for(const id of ['hosted-key','hosted-model','clear-key'])$(id).disabled=busy;$('model-select').disabled=busy||loading||modelPhase==='generating';$('download-model').disabled=busy||loading||modelPhase==='generating';}
-function setBusy(value){busy=value;for(const id of ['ask','materials','class-select','class-name','backup','restore','delete-class'])$(id).disabled=value;$('class-form').querySelector('button').disabled=value;for(const button of $('documents').querySelectorAll('button'))button.disabled=value;$('stop-answer').hidden=!value;updateAnswerControls();}
+function setBusy(value, answering=false){busy=value;for(const id of ['ask','materials','class-select','class-name','backup','restore','delete-class'])$(id).disabled=value;$('class-form').querySelector('button').disabled=value;for(const button of $('documents').querySelectorAll('button'))button.disabled=value;$('stop-answer').hidden=!answering;updateAnswerControls();}
 function renderAnswerText(target,value){let offset=0;for(const match of value.matchAll(/\*\*([^*\n]+)\*\*/g)){target.append(document.createTextNode(value.slice(offset,match.index)));const emphasis=document.createElement('strong');emphasis.textContent=match[1];target.append(emphasis);offset=match.index+match[0].length;}target.append(document.createTextNode(value.slice(offset)));}
-function render(){const chooser=$('class-select');chooser.replaceChildren(...classes.map(c=>{const o=document.createElement('option');o.value=c.id;o.textContent=c.name;return o;}));chooser.value=selected;
+function render(){$('import-status').textContent='';const chooser=$('class-select');chooser.replaceChildren(...classes.map(c=>{const o=document.createElement('option');o.value=c.id;o.textContent=c.name;return o;}));chooser.value=selected;
  const c=current();$('documents').replaceChildren();$('conversation').replaceChildren();if(!c)return;
  for(const doc of c.documents){const li=document.createElement('li'),button=document.createElement('button');li.append(document.createTextNode(`${doc.name} · ${doc.pages.length} pages `));button.textContent='Remove';button.disabled=busy;button.addEventListener('click',async()=>{if(busy)return;try{await save({...c,documents:c.documents.filter(d=>d.id!==doc.id)});render();}catch(error){fail(error)}});li.append(button);$('documents').append(li);}
  for(const message of c.messages){const article=document.createElement('article'),h=document.createElement('strong'),text=document.createElement('pre');h.textContent=message.role==='user'?'You':'Coursekin';if(message.role==='assistant')renderAnswerText(text,message.text);else text.textContent=message.text;article.append(h,text);for(const source of message.sources||[]){const detail=document.createElement('details'),summary=document.createElement('summary'),quote=document.createElement('pre');summary.textContent=`[source:${source.id}] ${source.name}, page ${source.page}`;quote.textContent=source.text;detail.append(summary,quote);article.append(detail);}$('conversation').append(article);}
@@ -24,15 +24,55 @@ subscribeModel(s=>{modelPhase=s.phase;$('model-status').textContent=s.text;$('mo
 for(const radio of document.querySelectorAll('[name="answer-mode"]'))radio.addEventListener('change',()=>{if(busy||modelPhase==='loading')return;answerMode=radio.value;if(answerMode==='device')$('hosted-key').value='';else unloadModel();$('model-panel').hidden=answerMode!=='device';$('hosted-panel').hidden=answerMode!=='hosted';$('study-error').textContent='';$('task-status').textContent=answerMode==='hosted'?'Hosted answers selected. Usage is billed to your OpenAI API account.':'Device answers selected. Your key was cleared.';});
 $('clear-key').addEventListener('click',()=>{$('hosted-key').value='';$('task-status').textContent='API key cleared from this tab.';});
 window.addEventListener('pagehide',()=>{$('hosted-key').value='';});
-$('class-form').addEventListener('submit',async e=>{e.preventDefault();if(busy)return;try{const name=$('class-name').value.trim();if(!name)return;const c={id:crypto.randomUUID(),name,documents:[],messages:[]};await save(c);selected=c.id;$('class-name').value='';render();}catch(e){fail(e)}});
+$('class-form').addEventListener('submit',async e=>{e.preventDefault();if(busy)return;try{const name=$('class-name').value.trim();if(!name)return;setBusy(true);const c={id:crypto.randomUUID(),name,documents:[],messages:[]};await save(c);selected=c.id;$('class-name').value='';render();}catch(e){fail(e)}finally{setBusy(false)}});
 $('class-select').addEventListener('change',e=>{selected=e.target.value;render()});
 async function readFile(file){if(file.size>25*1024*1024)throw Error(`${file.name} exceeds 25 MB.`);const bytes=await file.arrayBuffer();let pages;
  if(/\.pdf$/i.test(file.name)){const pdfjs=await import('https://cdn.jsdelivr.net/npm/pdfjs-dist@6.4.299/build/pdf.mjs');pdfjs.GlobalWorkerOptions.workerSrc='https://cdn.jsdelivr.net/npm/pdfjs-dist@6.4.299/build/pdf.worker.mjs';const loading=pdfjs.getDocument({data:new Uint8Array(bytes)});try{const pdf=await loading.promise;if(pdf.numPages>1500)throw Error('Use a PDF with at most 1,500 pages.');pages=[];for(let i=1;i<=pdf.numPages;i++){const page=await pdf.getPage(i);const content=await page.getTextContent();pages.push(content.items.map(x=>x.str+(x.hasEOL?'\n':' ')).join(''));}}finally{await loading.destroy();}}
  else if(/\.docx$/i.test(file.name)){const {unzipSync,strFromU8}=await import('https://cdn.jsdelivr.net/npm/fflate@0.8.3/esm/browser.js');const files=unzipSync(new Uint8Array(bytes)),xml=files['word/document.xml'];if(!xml)throw Error('This is not a readable DOCX document.');const doc=new DOMParser().parseFromString(strFromU8(xml),'application/xml');pages=[[...doc.getElementsByTagName('w:p')].map(p=>p.textContent).join('\n')];}
  else if(/\.(txt|md)$/i.test(file.name))pages=[new TextDecoder().decode(bytes)];else throw Error('Use PDF, DOCX, TXT or Markdown.');
  if(pages.join('').length>600000)throw Error('This document is too large. Split it into smaller files.');if(!pages.some(p=>p.trim()))throw Error('No readable text was found. Scanned pages need OCR first.');return {id:crypto.randomUUID(),name:file.name,pages};}
-$('materials').addEventListener('change',async e=>{if(!current()||busy)return;setBusy(true);$('study-error').textContent='';const snapshot=current();try{const files=[...e.target.files];if(snapshot.documents.length+files.length>20)throw Error('Use at most 20 documents per class.');const docs=[];for(const file of files){$('task-status').textContent=`Reading ${file.name} locally…`;docs.push(await readFile(file));}await save({...snapshot,documents:[...snapshot.documents,...docs]});render();$('task-status').textContent='Materials saved on this device.';}catch(e){fail(e);$('task-status').textContent='';}finally{setBusy(false);e.target.value='';}});
-$('question-form').addEventListener('submit',async e=>{e.preventDefault();if(busy||!current())return;const submittedDraft=$('question').value,question=submittedDraft.trim();if(!question)return;const c=current(),sources=retrieve(c,question);setBusy(true);$('study-error').textContent='';task=new AbortController();try{
+// Only race the read. A late result must never reach the class save.
+async function readMaterial(file) {
+  let timer;
+  const timeout = new Promise((_, reject) => {
+    timer = setTimeout(() => reject(Error(`Reading ${file.name} timed out after 60 seconds.`)), 60000);
+  });
+  try {
+    return await Promise.race([readFile(file), timeout]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+$('materials').addEventListener('change', async e => {
+  if (busy) return;
+  const input = e.target, files = [...input.files], snapshot = current();
+  input.value = '';
+  if (!files.length) return;
+  const status = $('import-status');
+  if (!snapshot) {
+    status.textContent = 'Add a class first, then choose your files again.';
+    return;
+  }
+  setBusy(true);
+  $('study-error').textContent = $('task-status').textContent = '';
+  try {
+    if (snapshot.documents.length + files.length > 20) throw Error('Use at most 20 documents per class.');
+    const docs = [];
+    for (const file of files) {
+      status.textContent = `Reading file ${docs.length + 1} of ${files.length} locally: ${file.name}…`;
+      docs.push(await readMaterial(file));
+    }
+    status.textContent = 'Saving materials on this device…';
+    await save({...snapshot, documents: [...snapshot.documents, ...docs]});
+    render();
+    status.textContent = 'Materials saved on this device.';
+  } catch (error) {
+    status.textContent = `${error.message} No files added. Choose files to try again.`;
+  } finally {
+    setBusy(false);
+  }
+});
+$('question-form').addEventListener('submit',async e=>{e.preventDefault();if(busy||!current())return;const submittedDraft=$('question').value,question=submittedDraft.trim();if(!question)return;const c=current(),sources=retrieve(c,question);setBusy(true,true);$('study-error').textContent='';task=new AbortController();try{
  if(!c.documents.length)throw Error('Add course materials first.');if(!sources.length)throw Error('No matching passages were found. Use terms from your materials or add the relevant source.');
  $('task-status').textContent=answerMode==='hosted'?'Reading selected passages with OpenAI…':'Reading relevant passages and answering on your device…';
  const input=validateQuestion({question,recentConversation:c.messages.slice(-4).map(m=>({role:m.role,text:m.text})),excerpts:sources});

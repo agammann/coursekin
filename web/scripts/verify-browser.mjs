@@ -44,7 +44,19 @@ try {
     await page.locator('#class-form button').click();
     await page.waitForFunction(() => document.querySelector('#class-select').options.length === 1);
     ok('class saved', (await state())[0].name === 'Biology 101 practice');
+    // Hold only the first read so progress can be checked without a timing race.
+    await page.evaluate(() => {
+        const read = File.prototype.arrayBuffer;
+        File.prototype.arrayBuffer = async function () {
+            File.prototype.arrayBuffer = read;
+            await new Promise(resolve => { window.resumeImport = resolve; });
+            return read.call(this);
+        };
+    });
     await page.locator('#materials').setInputFiles([path.join(ROOT, 'examples/biology-textbook.txt'), path.join(ROOT, 'examples/practice-syllabus.md'), path.join(out, 'fixtures/practice-textbook.docx'), path.join(out, 'fixtures/practice-syllabus.pdf')]);
+    ok('first import shows file progress', (await page.locator('#import-status').innerText()).includes('1 of 4'));
+    ok('no overlapping import or answer cancellation', await page.locator('#materials').isDisabled() && await page.locator('#stop-answer').isHidden());
+    await page.evaluate(() => window.resumeImport());
     await page.waitForFunction(() => !document.querySelector('#materials').disabled);
     const courses = await state();
     ok('TXT Markdown DOCX PDF parsed locally', courses[0].documents.length === 4);
@@ -136,8 +148,8 @@ try {
     await page.locator('#materials').setInputFiles(path.join(out, 'fixtures/unreadable.pdf'));
     await page.waitForFunction(() => !document.querySelector('#materials').disabled);
     ok('unreadable file preserves materials', (await state())[0].documents.length === 4);
-    ok('unreadable file shows error', (await page.locator('#study-error').innerText()).length > 0);
-    ok('failed material import ends reading status', !(await page.locator('#task-status').innerText()).startsWith('Reading'));
+    ok('unreadable file offers retry', (await page.locator('#import-status').innerText()).includes('try again'));
+    ok('failed material import ends reading status', !(await page.locator('#import-status').innerText()).startsWith('Reading'));
     ok('malformed PDF closes its worker', pdfWorkers.every(worker => worker.closed));
     await page.locator('#materials').setInputFiles(path.join(out, 'fixtures/practice-syllabus.pdf'));
     await page.waitForFunction(() => !document.querySelector('#materials').disabled);
