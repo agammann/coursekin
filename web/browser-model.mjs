@@ -33,6 +33,14 @@ function withAbort(promise, signal, cancel) {
     promise.then(resolve, reject).finally(() => signal.removeEventListener('abort', stop));
   });
 }
+export async function checkGPU(signal) {
+  if (!globalThis.isSecureContext || !navigator.gpu) throw Error('WebGPU is unavailable. Use HTTPS or localhost and an updated browser with WebGPU support.');
+  const adapter = await navigator.gpu.requestAdapter().catch(() => null);
+  aborted(signal);
+  if (!adapter) throw Error('No WebGPU adapter found. Check hardware acceleration or try another device.');
+  return adapter.features.has('shader-f16') ? selected : selected.replace('q4f16', 'q4f32');
+}
+
 export async function loadModel({ signal } = {}) {
   aborted(signal);
   if (engine) return engine;
@@ -41,12 +49,8 @@ export async function loadModel({ signal } = {}) {
     const loadingSignal = loadController.signal;
     publish({ phase: 'loading', text: 'Checking browser support…', progress: 0 });
     loading = (async () => {
-      if (!globalThis.isSecureContext || !navigator.gpu) throw Error('This browser cannot run the model. Try an updated browser with WebGPU on a supported device. No paid service will be used.');
-      const adapter = await navigator.gpu.requestAdapter();
+      const model = await checkGPU(loadingSignal);
       aborted(loadingSignal);
-      if (!adapter) throw Error('A compatible graphics adapter is unavailable. Check browser hardware acceleration or try another device.');
-      let model = selected;
-      if (!adapter.features.has('shader-f16')) model = model.replace('q4f16', 'q4f32');
       const webllm = await withAbort(import(/* @vite-ignore */ 'https://esm.run/@mlc-ai/web-llm@0.2.85'), loadingSignal, () => {});
       aborted(loadingSignal);
       worker = new Worker('/browser-model-worker.mjs', { type: 'module' });

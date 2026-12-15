@@ -16,11 +16,11 @@ Hosted answers use your own API billing. Device mode needs no account, API key o
 
 ## Try the browser workspace
 
-Open `web/index.html` locally and expand **[1] Check the source** under the saved Biology 101 answer. Compare the 40 percent answer with the [fictional syllabus](examples/practice-syllabus.md). This preview needs no key, model or GPU. For live questions, use the workspace below.
+Open `web/index.html` locally and read the syllabus excerpt beneath the saved Biology 101 answer. Compare the 40 percent answer with the [fictional syllabus](examples/practice-syllabus.md). This preview needs no key, model or GPU. For live questions, use the workspace below.
 
 1. Open [Coursekin](https://coursekin.alx21.chatgpt.site), enter **Biology 101 practice** under **New class name** and select **Add class**.
 2. Upload [biology-textbook.txt](examples/biology-textbook.txt) and [practice-syllabus.md](examples/practice-syllabus.md). These original fictional files are included in the source download.
-3. Choose **On this device** and **Download model**, or choose **OpenAI with your key** and enter your key in the masked field. GPT-5.4 is the hosted default.
+3. For **On this device**, use **Check GPU** to test WebGPU before selecting **Download model**. For hosted answers, choose **OpenAI with your key** and enter your key in the masked field. GPT-5.4 is the hosted default.
 4. Ask: **“What percentage is the final exam worth? Show me the source.”** The syllabus says **40 percent**. Open the source beneath the answer and check its text.
 5. Select **Export class backup**. Keep that JSON private. **Import class backup** creates another class containing its saved text and conversation.
 

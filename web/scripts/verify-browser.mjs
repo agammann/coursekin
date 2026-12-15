@@ -40,6 +40,18 @@ try {
         return;
     } const source = input.excerpts.find(s => s.text.includes('40 percent')) || input.excerpts[0]; await route.fulfill({ json: { model: 'gpt-5.4', value: { answer: `The final exam is worth 40 percent [source:${source.id}].`, sourceIds: [source.id] } } }); });
     await page.goto(base);
+    const grading = (await fs.readFile(path.join(ROOT, 'examples/practice-syllabus.md'), 'utf8')).split(/\r?\n/).slice(4, 6).join('\n');
+    const excerpt = page.locator('.intro blockquote');
+    ok('saved answer shows exact syllabus lines 5–6 on arrival', await excerpt.isVisible() && await excerpt.textContent() === grading);
+    for (const [features, result] of [[null, 'No WebGPU adapter'], [[], '32-bit fallback'], [['shader-f16'], '16-bit support']]) {
+        await page.evaluate(features => Object.defineProperty(navigator, 'gpu', {
+            configurable: true, value: { requestAdapter: async () => features && { features: new Set(features) } },
+        }), features);
+        await page.locator('#check-gpu').press('Enter');
+        await page.locator('#gpu-status').filter({ hasText: result }).waitFor();
+        ok('GPU check stays local: ' + result, !posts && !pdfWorkers.length && await page.locator('[value="device"]').isChecked());
+    }
+    await page.evaluate(() => delete navigator.gpu);
     await page.locator('#class-name').fill('Biology 101 practice');
     await page.locator('#class-form button').click();
     await page.waitForFunction(() => document.querySelector('#class-select').options.length === 1);

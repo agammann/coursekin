@@ -2,3 +2,11 @@
 
 .study{margin-top:2rem;border:1px solid #d2d5c8;border-radius:18px;background:#fffdf8;padding:28px}.study label{display:grid;gap:8px;font-weight:600;margin:12px 0}.study input,.study textarea,.study select{width:100%;padding:11px;border:1px solid #b3baaa;border-radius:8px;font:inherit;background:white}.class-actions{display:flex;gap:24px;align-items:end}.class-actions>label{min-width:200px}.class-actions form{display:flex;align-items:end;gap:12px}.study button{cursor:pointer;padding:10px 15px;border-radius:8px;border:1px solid #abb6a0;font:inherit}.study button:disabled{opacity:.5;cursor:wait}.study-columns{display:grid;grid-template-columns:minmax(200px,1fr) minmax(0,2fr);gap:32px}.study-columns>section{min-width:0}.study h3{margin-top:24px}.study li{overflow-wrap:anywhere;margin:12px 0}.study pre{white-space:pre-wrap;font:inherit;overflow-wrap:anywhere}.study #model-panel{border-top:1px solid #deded4;padding-bottom:16px}.study #conversation article{padding:16px;border-radius:12px;background:#f1f3e9;margin-bottom:12px}.study #conversation details{font-size:14px}.study #study-error{color:#a12820}#model-progress{width:100%}@media(max-width:700px){.study{padding:18px}.class-actions,.class-actions form{display:block}.study-columns{grid-template-columns:1fr}}
 #answer-options{margin:20px 0;padding:16px;border:1px solid #deded4;border-radius:10px;min-width:0}#answer-options legend{font-weight:700}#answer-options label{display:flex;align-items:center;gap:10px}#answer-options input{width:auto;margin:0;accent-color:#414ee0}#hosted-panel{padding:0 0 16px;border-bottom:1px solid #deded4}#hosted-panel select{max-width:100%}
+.intro h2{margin-top:1.5rem}
+.intro details{max-width:42rem;padding:1rem;border-left:4px solid #414ee0;background:#e7e4f4;border-radius:0 8px 8px 0}
+.intro summary{cursor:pointer;font-weight:600;line-height:1.5}
+.intro blockquote{margin:.6rem 0 0;line-height:1.55}
+.model-actions{display:flex;flex-wrap:wrap;gap:10px}
+.model-actions .button{flex:1 1 12rem;justify-content:center;margin:0}
+#check-gpu{color:inherit;background:#e9edcf}
+#gpu-status:empty{margin:0}

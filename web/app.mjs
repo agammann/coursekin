@@ -1,4 +1,4 @@
-import { MODELS, subscribeModel, selectModel, loadModel, stopDownload, generate, unloadModel } from './browser-model.mjs';
+import { MODELS, subscribeModel, selectModel, checkGPU, loadModel, stopDownload, generate, unloadModel } from './browser-model.mjs';
 import { readBackup, retrieve } from './study-data.mjs';
 import { answerHosted } from './hosted-answer.mjs';
 import { tutorInstructions, answerSchema, validateAnswer, validateQuestion } from './answer-contract.mjs';
@@ -19,6 +19,20 @@ function render(){$('import-status').textContent='';const chooser=$('class-selec
 }
 $('model-select').replaceChildren(...MODELS.map(m=>{const o=document.createElement('option');o.value=m.id;o.textContent=m.label;return o;}));
 $('model-select').addEventListener('change',e=>{try{selectModel(e.target.value)}catch(e){fail(e)}});
+$('check-gpu').addEventListener('click', async () => {
+  const status = $('gpu-status');
+  $('check-gpu').disabled = true;
+  status.textContent = 'Checking WebGPU…';
+  try {
+    const model = await checkGPU();
+    const precision = model.includes('q4f32') ? '32-bit fallback' : '16-bit support';
+    status.textContent = 'WebGPU adapter found (' + precision + '). Available memory and storage still need to be sufficient.';
+  } catch (error) {
+    status.textContent = error.message + ' You can still read the saved example.';
+  } finally {
+    $('check-gpu').disabled = false;
+  }
+});
 $('download-model').addEventListener('click',()=>loadModel().catch(fail));$('stop-download').addEventListener('click',stopDownload);
 subscribeModel(s=>{modelPhase=s.phase;$('model-status').textContent=s.text;$('model-progress').hidden=s.phase!=='loading';$('model-progress').value=s.progress;$('stop-download').hidden=s.phase!=='loading';updateAnswerControls();});
 for(const radio of document.querySelectorAll('[name="answer-mode"]'))radio.addEventListener('change',()=>{if(busy||modelPhase==='loading')return;answerMode=radio.value;if(answerMode==='device')$('hosted-key').value='';else unloadModel();$('model-panel').hidden=answerMode!=='device';$('hosted-panel').hidden=answerMode!=='hosted';$('study-error').textContent='';$('task-status').textContent=answerMode==='hosted'?'Hosted answers selected. Usage is billed to your OpenAI API account.':'Device answers selected. Your key was cleared.';});
