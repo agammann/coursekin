@@ -1,9 +1,13 @@
 import { HOSTED_MODELS, validateQuestion, validateAnswer } from './answer-contract.mjs';
 
+export function hasKeyFormat(key) {
+  return /^sk-[A-Za-z0-9_-]{16,512}$/.test(key);
+}
+
 export async function answerHosted(question, { apiKey, model = 'gpt-5.4', signal } = {}) {
   signal?.throwIfAborted();
   const key = typeof apiKey === 'string' ? apiKey.trim() : '';
-  if (!/^sk-[A-Za-z0-9_-]{16,512}$/.test(key)) throw Error('Enter your own OpenAI API key to use hosted answers.');
+  if (!hasKeyFormat(key)) throw Error('Enter your own OpenAI API key to use hosted answers.');
   if (!HOSTED_MODELS.includes(model)) throw Error('Choose a supported hosted model.');
   const input = validateQuestion(question);
   const response = await fetch('/api/answer/visitor', {
