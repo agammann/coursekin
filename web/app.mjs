@@ -3,6 +3,17 @@ import { readBackup, retrieve } from './study-data.mjs';
 import { answerHosted } from './hosted-answer.mjs';
 import { tutorInstructions, answerSchema, validateAnswer, validateQuestion } from './answer-contract.mjs';
 const $=id=>document.getElementById(id);
+const askHint=document.createElement('p');
+askHint.id='ask-hint';
+askHint.className='detail';
+askHint.textContent='The saved example needs no setup. New questions use this class’s materials. On this device, check GPU and download the model first to avoid a download when you ask.';
+$('ask').before(askHint);
+$('ask').setAttribute('aria-describedby',askHint.id);
+function updateAskHint(){
+ askHint.hidden=answerMode!=='device'||modelPhase==='ready'||modelPhase==='generating';
+}
+document.addEventListener('change',updateAskHint);
+
 let classes=[], selected='', task, busy=false, db, answerMode='device', modelPhase='idle';
 const current=()=>classes.find(c=>c.id===selected);
 const fail=e=>{$('study-error').textContent=e?.message||String(e);};
@@ -34,7 +45,7 @@ $('check-gpu').addEventListener('click', async () => {
   }
 });
 $('download-model').addEventListener('click',()=>loadModel().catch(fail));$('stop-download').addEventListener('click',stopDownload);
-subscribeModel(s=>{modelPhase=s.phase;$('model-status').textContent=s.text;$('model-progress').hidden=s.phase!=='loading';$('model-progress').value=s.progress;$('stop-download').hidden=s.phase!=='loading';updateAnswerControls();});
+subscribeModel(s=>{modelPhase=s.phase;updateAskHint();$('model-status').textContent=s.text;$('model-progress').hidden=s.phase!=='loading';$('model-progress').value=s.progress;$('stop-download').hidden=s.phase!=='loading';updateAnswerControls();});
 for(const radio of document.querySelectorAll('[name="answer-mode"]'))radio.addEventListener('change',()=>{if(busy||modelPhase==='loading')return;answerMode=radio.value;if(answerMode==='device')$('hosted-key').value='';else unloadModel();$('model-panel').hidden=answerMode!=='device';$('hosted-panel').hidden=answerMode!=='hosted';$('study-error').textContent='';$('task-status').textContent=answerMode==='hosted'?'Hosted answers selected. Usage is billed to your OpenAI API account.':'Device answers selected. Your key was cleared.';});
 $('clear-key').addEventListener('click',()=>{$('hosted-key').value='';$('task-status').textContent='API key cleared from this tab.';});
 window.addEventListener('pagehide',()=>{$('hosted-key').value='';});
