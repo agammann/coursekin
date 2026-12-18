@@ -72,6 +72,8 @@ try {
     await page.waitForFunction(() => !document.querySelector('#materials').disabled);
     const courses = await state();
     ok('TXT Markdown DOCX PDF parsed locally', courses[0].documents.length === 4);
+    ok('one-page text attachment uses singular label', await page.locator('#documents li').filter({ hasText: /biology-textbook\.txt · 1 page Remove/ }).count() === 1);
+    ok('two-page PDF attachment uses plural label', await page.locator('#documents li').filter({ hasText: /practice-syllabus\.pdf · 2 pages Remove/ }).count() === 1);
     ok('PDF extracted weight and date', courses[0].documents.find(d => d.name.endsWith('.pdf')).pages[0].includes('June 11'));
     ok('DOCX extracted textbook', courses[0].documents.find(d => d.name.endsWith('.docx')).pages[0].includes('thylakoid'));
     await page.waitForFunction(() => !document.querySelector('#materials').disabled);
