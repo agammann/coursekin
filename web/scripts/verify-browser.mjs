@@ -127,7 +127,10 @@ try {
     await page.locator('#restore').setInputFiles(path.join(out, 'class.json'));
     await page.waitForFunction(() => document.querySelector('#class-select').options.length === 2);
     ok('restore creates new class', (await state()).length === 2);
-    ok('restore retains exact text and citation excerpts', JSON.stringify((await state())[1].documents) === JSON.stringify(before.documents));
+    const restored = (await state()).find(c => c.id !== before.id);
+    ok('restore disambiguates the selected class', restored.name === 'Biology 101 practice (2)' && await page.inputValue('#class-select') === restored.id);
+    assert.deepEqual(restored.documents, before.documents);
+    assert.equal(restored.messages[1].sources[0].text, before.messages[1].sources[0].text);
     await page.locator('#restore').setInputFiles(path.join(out, 'fixtures/bad-backup.json'));
     await page.waitForFunction(() => !document.querySelector('#restore').disabled);
     ok('invalid backup preserves classes', (await state()).length === 2);
@@ -165,15 +168,32 @@ try {
     ok('unreadable file offers retry', (await page.locator('#import-status').innerText()).includes('try again'));
     ok('failed material import ends reading status', !(await page.locator('#import-status').innerText()).startsWith('Reading'));
     ok('malformed PDF closes its worker', pdfWorkers.every(worker => worker.closed));
-    await page.locator('#materials').setInputFiles(path.join(out, 'fixtures/practice-syllabus.pdf'));
+    const pdf = await fs.readFile(path.join(out, 'fixtures/practice-syllabus.pdf'));
+    // Keep PDF byte offsets intact while simulating a revised syllabus.
+    const revised = Buffer.from(pdf.toString('latin1').replace('June 11', 'June 18'), 'latin1');
+    await page.locator('#materials').setInputFiles({ name: 'practice-syllabus.pdf', mimeType: 'application/pdf', buffer: revised });
     await page.waitForFunction(() => !document.querySelector('#materials').disabled);
-    ok('valid PDF import works after malformed load', (await state())[0].documents.length === 5);
+    const updated = (await state())[0];
+    assert.deepEqual(updated.documents.slice(0, 4), before.documents);
+    ok('valid PDF import works after malformed load', updated.documents.length === 5 && updated.documents[4].pages[0].includes('June 18'));
     ok('recovered PDF import closes its worker', pdfWorkers.every(worker => worker.closed));
     for (const width of [1440, 390, 320]) {
         await page.setViewportSize({ width, height: 1000 });
         await page.screenshot({ path: path.join(out, `viewport-${width}.png`), fullPage: true });
         ok(`viewport ${width} has no horizontal overflow`, await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     }
+    await page.locator('#materials').setInputFiles(path.join(ROOT, 'examples/biology-textbook.txt'));
+    await page.waitForFunction(() => !document.querySelector('#materials').disabled);
+    assert.deepEqual((await state())[0], updated);
+    ok('reupload explains skipped duplicate', (await page.innerText('#import-status')).includes('Skipped 1 duplicate'));
+    const notes = { name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('New notes') };
+    await page.locator('#materials').setInputFiles([notes, { ...notes, name: 'copy.txt' }]);
+    await page.waitForFunction(() => !document.querySelector('#materials').disabled);
+    ok('skip duplicate in the same batch', (await state())[0].documents.length === 6);
+    await page.fill('#class-name', 'biology  101 practice');
+    await page.click('#class-form button');
+    await page.waitForFunction(() => document.querySelector('#class-select').options.length === 2);
+    ok('add disambiguates names ignoring case and spacing', (await page.innerText('#class-select option:checked')).endsWith(' (2)'));
     ok('no unexpected page errors', errors.length === 0);
 }
 catch (error) {

@@ -19,6 +19,8 @@ The smaller models were removed after a real Qwen 1.7B test returned 240% for a 
 3. Ask a question using terms from your materials, then open the cited excerpts.
 4. Export a class backup before clearing browser data or changing devices.
 
+When you add or restore a class with a name already in use, Coursekin adds a number such as (2). Uploads with identical extracted pages are skipped within a class, even under another filename. A revised file with different text is added separately.
+
 Each file may be up to 25 MB, with 600,000 extracted characters and at most 1,500 PDF pages. A class accepts up to 20 documents. Scanned PDFs need OCR first. Diagrams, tables and complex equations may not survive text extraction.
 
 Classes, extracted text and conversations are saved in IndexedDB in this browser profile. A failed save leaves the saved class and exported backup unchanged; export a backup and check browser storage settings before retrying. Original uploaded binaries are not kept in backups. A backup import creates a new class instead of replacing existing work. Keep backups private; they are not encrypted. Browser storage cleanup or eviction can remove classes. Classes do not sync between devices or with the Python app or plugin.

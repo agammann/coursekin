@@ -62,7 +62,21 @@ for(const radio of document.querySelectorAll('[name="answer-mode"]'))radio.addEv
 function clearHostedKey(){$('hosted-key').value='';updateAskHint();}
 $('clear-key').addEventListener('click',()=>{clearHostedKey();$('task-status').textContent='API key cleared from this tab.';});
 window.addEventListener('pagehide',clearHostedKey);
-$('class-form').addEventListener('submit',async e=>{e.preventDefault();if(busy)return;try{const name=$('class-name').value.trim();if(!name)return;setBusy(true);const c={id:crypto.randomUUID(),name,documents:[],messages:[]};await save(c);selected=c.id;$('class-name').value='';render();}catch(e){fail(e)}finally{setBusy(false)}});
+async function addClass(course) {
+  const key = name => name.trim().replace(/\s+/g, ' ').normalize('NFKC').toLowerCase();
+  const taken = new Set(classes.map(c => key(c.name)));
+  let name = course.name.trim();
+  for (let i = 2; taken.has(key(name)); i++) {
+    const suffix = ` (${i})`;
+    // Leave room for the suffix within the backup format's 100-character limit.
+    name = course.name.slice(0, 100 - suffix.length).replace(/[\uD800-\uDBFF]$/, '').trimEnd() + suffix;
+  }
+  const id = crypto.randomUUID();
+  await save({...course, name, id});
+  selected = id;
+  render();
+}
+$('class-form').addEventListener('submit',async e=>{e.preventDefault();if(busy)return;try{const name=$('class-name').value.trim();if(!name)return;setBusy(true);await addClass({name,documents:[],messages:[]});$('class-name').value='';}catch(e){fail(e)}finally{setBusy(false)}});
 $('class-select').addEventListener('change',e=>{selected=e.target.value;render()});
 async function readFile(file){if(file.size>25*1024*1024)throw Error(`${file.name} exceeds 25 MB.`);const bytes=await file.arrayBuffer();let pages;
  if(/\.pdf$/i.test(file.name)){const pdfjs=await import('https://cdn.jsdelivr.net/npm/pdfjs-dist@6.4.299/build/pdf.mjs');pdfjs.GlobalWorkerOptions.workerSrc='https://cdn.jsdelivr.net/npm/pdfjs-dist@6.4.299/build/pdf.worker.mjs';const loading=pdfjs.getDocument({data:new Uint8Array(bytes)});try{const pdf=await loading.promise;if(pdf.numPages>1500)throw Error('Use a PDF with at most 1,500 pages.');pages=[];for(let i=1;i<=pdf.numPages;i++){const page=await pdf.getPage(i);const content=await page.getTextContent();pages.push(content.items.map(x=>x.str+(x.hasEOL?'\n':' ')).join(''));}}finally{await loading.destroy();}}
@@ -94,16 +108,26 @@ $('materials').addEventListener('change', async e => {
   setBusy(true);
   $('study-error').textContent = $('task-status').textContent = '';
   try {
-    if (snapshot.documents.length + files.length > 20) throw Error('Use at most 20 documents per class.');
-    const docs = [];
-    for (const file of files) {
-      status.textContent = `Reading file ${docs.length + 1} of ${files.length} locally: ${file.name}…`;
-      docs.push(await readMaterial(file));
+    if (files.length > 20) throw Error('Choose at most 20 files at a time.');
+    const documents = [...snapshot.documents];
+    let skipped = 0;
+    for (const [index, file] of files.entries()) {
+      status.textContent = `Reading file ${index + 1} of ${files.length} locally: ${file.name}…`;
+      const doc = await readMaterial(file);
+      if (documents.some(d => d.pages.length === doc.pages.length && d.pages.every((page, i) => page === doc.pages[i]))) {
+        skipped++;
+        continue;
+      }
+      if (documents.length >= 20) throw Error('Use at most 20 documents per class.');
+      documents.push(doc);
     }
-    status.textContent = 'Saving materials on this device…';
-    await save({...snapshot, documents: [...snapshot.documents, ...docs]});
-    render();
-    status.textContent = 'Materials saved on this device.';
+    if (documents.length > snapshot.documents.length) {
+      status.textContent = 'Saving materials on this device…';
+      await save({...snapshot, documents});
+      render();
+      status.textContent = 'Materials saved on this device.';
+    } else status.textContent = 'No files added.';
+    if (skipped) status.textContent += ` Skipped ${skipped} duplicate file${skipped === 1 ? '' : 's'}.`;
   } catch (error) {
     status.textContent = `${error.message} No files added. Choose files to try again.`;
   } finally {
@@ -121,6 +145,6 @@ $('question-form').addEventListener('submit',async e=>{e.preventDefault();if(bus
  }catch(e){if(e.name==='AbortError')$('task-status').textContent='Answer stopped. Your materials and prior conversation are unchanged.';else{fail(e);$('task-status').textContent='';}}finally{task=null;setBusy(false);}});
 $('stop-answer').addEventListener('click',()=>task?.abort());
 $('backup').addEventListener('click',()=>{const c=current();if(!c)return;const url=URL.createObjectURL(new Blob([JSON.stringify({format:'coursekin-browser',version:1,...c},null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='coursekin-class.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});
-$('restore').addEventListener('change',async e=>{if(busy)return;setBusy(true);$('study-error').textContent='';try{const file=e.target.files[0];if(!file)return;if(file.size>30*1024*1024)throw Error('Backup is too large.');const c={...readBackup(JSON.parse(await file.text())),id:crypto.randomUUID()};await transact('readwrite',store=>store.put(c));classes.push(c);selected=c.id;render();}catch(e){fail(e)}finally{e.target.value='';setBusy(false)}});
+$('restore').addEventListener('change',async e=>{if(busy)return;setBusy(true);$('study-error').textContent='';try{const file=e.target.files[0];if(!file)return;if(file.size>30*1024*1024)throw Error('Backup is too large.');await addClass(readBackup(JSON.parse(await file.text())));}catch(e){fail(e)}finally{e.target.value='';setBusy(false)}});
 $('delete-class').addEventListener('click',async()=>{const c=current();if(busy||!c||!confirm(`Delete ${c.name} and its materials from this browser?`))return;try{await transact('readwrite',store=>store.delete(c.id));classes=classes.filter(x=>x.id!==c.id);selected=classes[0]?.id||'';render();}catch(error){fail(error)}});
 try{classes=await transact('readonly',store=>store.getAll());selected=classes[0]?.id||'';render();}catch(e){fail(Error('Browser storage is unavailable. Enable local site storage to save your classes.'));}
