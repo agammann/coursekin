@@ -1,6 +1,6 @@
 # Coursekin
 
-Name your class. Add your textbook and syllabus. Ask questions with source passages you can open and check.
+**How much is the final exam worth?** In fictional Biology 101, it counts for **40% of your grade**. Compare the [saved conversation](docs/coursekin-chat.png) with [lines 5–6 of the syllabus](examples/practice-syllabus.md#L5-L6).
 
 Coursekin helps you understand course material, practice a problem and check what your syllabus says. Its 1.0.2 source release includes three separate ways to study. Classes do not sync between them.
 
@@ -16,7 +16,7 @@ Hosted answers use your own API billing. Device mode needs no account, API key o
 
 ## Try the browser workspace
 
-Open `web/index.html` locally and read the syllabus excerpt beneath the saved Biology 101 answer. Compare the 40 percent answer with the [fictional syllabus](examples/practice-syllabus.md). This preview needs no key, model or GPU. For live questions, use the workspace below.
+The [browser workspace](https://coursekin.alx21.chatgpt.site) opens with the saved answer and its source. You can also open `web/index.html` locally. The preview needs no key, model or GPU. For live questions, use the workspace below.
 
 1. Open [Coursekin](https://coursekin.alx21.chatgpt.site), enter **Biology 101 practice** under **New class name** and select **Add class**.
 2. Upload [biology-textbook.txt](examples/biology-textbook.txt) and [practice-syllabus.md](examples/practice-syllabus.md). These original fictional files are included in the source download.
