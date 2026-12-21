@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.3
+
+Keep both home links inside the local `web/index.html` preview. Show the saved answer alongside syllabus lines 5–6 and link to the matching lines from the README and interactive demo. The plugin remains at 0.1.0.
+
 ## 1.0.2
 
 Show a saved syllabus answer with its source before model setup. Report local import progress and let students retry a stalled file after 60 seconds. The plugin remains at 0.1.0.
