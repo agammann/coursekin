@@ -1,6 +1,6 @@
 # Coursekin
 
-**How much is the final exam worth?** In fictional Biology 101, it counts for **40% of your grade**. Compare the [saved conversation](docs/coursekin-chat.png) with [lines 5–6 of the syllabus](examples/practice-syllabus.md#L5-L6).
+**How much is the final exam worth?** In fictional Biology 101, it counts for **40% of your grade**. Compare the [saved conversation](docs/coursekin-chat.png) with [lines 5–6 of the syllabus](https://github.com/agammann/coursekin/blob/cfeabc08bd4e7d4ee1eadb0876a51e27a8218867/examples/practice-syllabus.md?plain=1#L5-L6).
 
 **[Explore the Biology 101 syllabus](https://project-demos.alx21.chatgpt.site/coursekin/)** · [Demo source](https://github.com/agammann/coursekin/blob/main/docs/try-it.html)
 
