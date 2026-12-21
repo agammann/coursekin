@@ -47,6 +47,14 @@ test('retrieval finds short and non-Latin terms without changing cited source te
   assert.deepEqual(retrieve(course, 'quasars'), []);
 });
 
+test('excerpt edges do not turn word fragments into pH matches', () => {
+  const pages = ['x '.repeat(599) + 'photosynthesis', 'x '.repeat(498) + ' graph'];
+  const course = { documents: [{ name: 'chapter.txt', pages }] };
+  assert.deepEqual(retrieve(course, 'pH'), []);
+  assert.equal(retrieve(course, 'photosynthesis')[0].page, 1);
+  assert.equal(retrieve(course, 'graph')[0].page, 2);
+});
+
 test('retrieval stays within its six-excerpt and 1200-character bounds', () => {
   const sources = retrieve({ documents: [{ name: 'long.txt', pages: ['pH '.repeat(5000)] }] }, 'pH');
   assert.equal(sources.length, 6);

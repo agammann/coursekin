@@ -46,8 +46,24 @@ export function retrieve(course, question) {
   for (const document of course.documents) {
     for (let page = 0; page < document.pages.length; page++) {
       const content = document.pages[page];
+      const segments = segmenter?.segment(content);
       for (let start = 0; start < content.length; start += 1000) {
-        const excerpt = content.slice(start, start + 1200), sourceWords = words(excerpt);
+        const excerpt = content.slice(start, start + 1200);
+        // Score complete words only, without changing the cited excerpt.
+        const end = start + excerpt.length;
+        const first = start && segments?.containing(start);
+        const last = end < content.length && segments?.containing(end);
+        let searchable = excerpt;
+        if (segments) {
+          const from = first && first.index < start ? first.index + first.segment.length : start;
+          const to = last && last.index < end ? last.index : end;
+          searchable = content.slice(from, to);
+        } else {
+          const word = /[\p{L}\p{M}\p{N}]/u;
+          if (start && word.test(content[start - 1])) searchable = searchable.replace(/^[\p{L}\p{M}\p{N}]+/u, '');
+          if (end < content.length && word.test(content[end])) searchable = searchable.replace(/[\p{L}\p{M}\p{N}]+$/u, '');
+        }
+        const sourceWords = words(searchable);
         const matched = terms.filter(term => sourceWords.has(term));
         chunkCount++;
         for (const term of matched) frequency.set(term, (frequency.get(term) || 0) + 1);
