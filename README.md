@@ -2,6 +2,8 @@
 
 **How much is the final exam worth?** In fictional Biology 101, it counts for **40% of your grade**. Compare the [saved conversation](docs/coursekin-chat.png) with [lines 5–6 of the syllabus](examples/practice-syllabus.md#L5-L6).
 
+**[Explore the Biology 101 syllabus](https://project-demos.alx21.chatgpt.site/coursekin/)** · [Demo source](https://github.com/agammann/coursekin/blob/main/docs/try-it.html)
+
 Coursekin helps you understand course material, practice a problem and check what your syllabus says. Its 1.0.2 source release includes three separate ways to study. Classes do not sync between them.
 
 **[Open the browser workspace](https://coursekin.alx21.chatgpt.site)** · [Download](https://github.com/agammann/coursekin/releases/latest) · [Get help](https://github.com/agammann/coursekin/issues)

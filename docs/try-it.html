@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Biology 101 · Coursekin</title>
+<style>
+:root { --ink:#202526; --blue:#3642c9; --line:#d6d7ce; --mute:#575c5c }
+* { box-sizing:border-box }
+body { margin:0; background:#f7f6f0; color:var(--ink); font:16px/1.45 Arial,Helvetica,sans-serif }
+header,main { width:min(1130px,91%); margin:auto }
+header,.row,footer { display:flex; align-items:center; justify-content:space-between; gap:12px }
+header { padding:21px 0; border-bottom:1px solid var(--line) }
+.brand { font-size:26px; font-weight:800; letter-spacing:-1.3px }
+.brand b { display:inline-block; background:#414ee0; color:white; border-radius:9px; width:34px; line-height:34px; text-align:center; margin-right:9px }
+.brand span,em,a { color:var(--blue) }
+a { text-underline-offset:4px }
+header a { color:inherit; font-weight:bold }
+button,select,input { font:inherit; color:inherit; cursor:pointer }
+button,a,small,label,.kicker,footer { font-size:14px }
+button { border:1px solid #bfc0b9; border-radius:9px; padding:9px 17px; background:transparent; font-weight:bold }
+button:hover { background:#e9e9de }
+:focus-visible { outline:3px solid #3762f6; outline-offset:4px }
+a:hover { text-decoration-thickness:2px }
+main { display:grid; grid-template-columns:44% 50%; justify-content:space-between; padding:clamp(30px,6vh,75px) 0 }
+.kicker { font-weight:bold; color:var(--mute); letter-spacing:.09em; text-transform:uppercase }
+h1 { font-size:clamp(42px,5.2vw,74px); letter-spacing:-.065em; line-height:1.08; margin:9px 0 32px }
+em { font-family:Georgia,serif; font-weight:400; letter-spacing:-.055em }
+.title { display:flex; align-items:flex-start; gap:4% }
+.title svg { width:23%; color:var(--blue); transform:rotate(8deg) }
+label,small { font-weight:bold }
+select { display:block; width:100%; padding:13px 9px; margin:7px 0 22px; border:1px solid #888dac; border-radius:9px; background:white; font-weight:bold; font-size:clamp(16px,1.36vw,19px) }
+select:hover { border-color:var(--blue) }
+h2 { font-size:clamp(36px,3.7vw,50px); color:var(--blue); line-height:1.1; margin:0; letter-spacing:-.05em }
+.big { font-size:clamp(74px,7vw,98px); letter-spacing:-.075em }
+p { margin:6px 0 18px; font-size:18px }
+#bar { display:grid; grid-template-columns:2fr 4fr 4fr; gap:4px; margin:24px 0 }
+#bar span { border-top:15px solid #babef1; padding-top:8px; font-size:14px }
+#bar span+span { border-color:#838be6 }
+#bar span:last-child { border-color:var(--blue); color:var(--blue); font-weight:bold }
+#bar b { display:block; font-size:17px }
+.actions { display:flex; flex-wrap:wrap; gap:10px; margin-top:22px }
+#jump { color:white; background:var(--blue); border-color:var(--blue) }
+#jump:hover { background:#222d9b }
+#compare { display:flex; gap:9px; align-items:center; font-size:16px; cursor:pointer }
+input { accent-color:var(--blue) }
+input[type=checkbox] { margin:0; width:20px; height:20px }
+#calc label { display:grid; grid-template-columns:1fr 40% 48px; align-items:center; gap:8px; padding:8px 0; border-top:1px solid var(--line) }
+#calc input { width:100%; margin:0; height:28px }
+.score { text-align:right; font-size:16px; font-variant-numeric:tabular-nums }
+.sheet { background:white; box-shadow:0 12px 33px #29302b0c,0 3px 0 -1px #fff,0 4px 0 #dbdbd4; border:1px solid var(--line); border-radius:12px; align-self:start }
+.sheet .row { padding:17px 5%; border-bottom:1px solid #e4e4dd; font-size:15px; gap:6px }
+.file { display:flex; align-items:center; gap:9px; font-weight:bold }
+#lines { padding:24px 0; counter-reset:line; font:18px/1.51 Georgia,'Times New Roman',serif }
+.line { display:grid; grid-template-columns:9% 1fr; padding-right:4%; counter-increment:line }
+.line::before { content:counter(line); font:14px/1.93 monospace; color:#676965; text-align:right; padding-right:14px }
+.line:first-child { font-size:1.17em; font-weight:bold; letter-spacing:-.02em }
+.hit { background:#fff0a7; box-shadow:inset 4px 0 #dfa722 }
+.hit:focus { outline:3px solid var(--blue); outline-offset:1px }
+footer,#schedule { padding:16px 5%; border-top:1px solid #e4e4dd }
+footer { color:var(--mute); flex-wrap:wrap }
+#schedule strong { display:block; margin:9px 0; font:18px Georgia,serif; background:#fff0a7 }
+[hidden] { display:none!important }
+@media(max-width:930px) {
+ main { grid-template-columns:1fr; max-width:620px; gap:30px }
+ header { padding:12px 0 }
+ .title svg { max-width:80px; margin-top:-5px }
+ h1 { margin-bottom:16px; font-size:clamp(39px,11vw,58px) }
+ main { padding:22px 0 }
+ .kicker { font-size:14px; letter-spacing:.04em }
+ select { margin-bottom:15px }
+ p { font-size:16px }
+ #bar { margin:16px 0 }
+ .actions { margin-top:16px }
+ #lines { font-size:16px; padding:16px 0 }
+ .line::before { padding-right:8px; line-height:1.72 }
+ button { padding:10px 12px }
+ .sheet .row { padding:13px 4% }
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><b aria-hidden="true">C</b>coursekin<span>.</span></div>
+  <a href="https://github.com/agammann/coursekin">GitHub</a>
+</header>
+<main>
+  <section>
+    <div class="row"><span class="kicker">Fictional class · Saved sample</span><button id="reset">Reset</button></div>
+    <div class="title">
+      <h1>Biology <em>101</em></h1>
+      <svg viewBox="0 0 116 99" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+        <path d="M12 93Q53 69 88 24M42 70Q24 53 30 28M59 55Q72 55 94 50"/>
+        <path d="M72 43Q70 12 107 5Q107 37 72 43ZM41 69Q9 62 24 15Q52 37 41 69ZM59 55Q79 35 111 48Q86 76 59 55Z" fill="#e0e3ff"/>
+        <path d="M73 42L99 14M85 29L86 19M85 29L96 26M40 68L28 26M35 49L39 40M35 49L26 42M60 55L99 51M79 53L88 58M79 53L86 48"/>
+        <path d="M22 82Q6 81 4 64Q20 65 22 82ZM37 74Q55 65 74 79Q49 91 37 74Z" fill="currentColor"/>
+      </svg>
+    </div>
+    <label for="question">Choose a question</label>
+    <select id="question" autocomplete="off">
+      <option>What is the final exam worth?</option>
+      <option>When are office hours?</option>
+      <option>When is the final exam?</option>
+      <option>Can I turn in late work?</option>
+      <option>What would my grade be?</option>
+    </select>
+    <div aria-live="polite" aria-atomic="true">
+      <h2 id="answer"></h2>
+      <p id="detail"></p>
+    </div>
+    <div id="bar">
+      <span>Quizzes <b>20%</b></span><span>Lab reports <b>40%</b></span><span>Final exam <b>40%</b></span>
+    </div>
+    <label id="compare" hidden><input type="checkbox" id="conflict">Compare with the exam schedule</label>
+    <div id="calc" hidden>
+      <label>Quizzes · 20%<input type="range" min="0" max="100" value="70"><span class="score" aria-hidden="true"></span></label>
+      <label>Lab reports · 40%<input type="range" min="0" max="100" value="80"><span class="score" aria-hidden="true"></span></label>
+      <label>Final exam · 40%<input type="range" min="0" max="100" value="80"><span class="score" aria-hidden="true"></span></label>
+    </div>
+    <div class="actions">
+      <button id="jump"></button>
+      <button id="grade">Try my scores</button>
+    </div>
+  </section>
+  <section class="sheet" aria-label="Practice syllabus">
+    <div class="row">
+      <span class="file"><svg width="20" height="24" viewBox="0 0 20 24" fill="none" stroke="#3642c9" stroke-width="1.6" aria-hidden="true"><path d="M2 1h10l6 6v16H2zM12 1v6h6M5 12h10M5 16h8"/></svg>practice-syllabus.md</span>
+      <a id="source" href="https://github.com/agammann/coursekin/blob/cfeabc08bd4e7d4ee1eadb0876a51e27a8218867/examples/practice-syllabus.md">Source</a>
+    </div>
+    <div id="lines"></div>
+    <div id="schedule" hidden>
+      <a href="https://github.com/agammann/coursekin/blob/cfeabc08bd4e7d4ee1eadb0876a51e27a8218867/examples/exam-schedule.txt#L3">exam-schedule.txt · Line 3</a>
+      <strong>Final exam: June 18, 2027.</strong>
+    </div>
+    <footer>Highlighted lines support the answer. No live AI or saved edits.</footer>
+  </section>
+</main>
+<script>
+// Original file, including its blank lines, for stable source references.
+const syllabus = `# Biology 101 practice syllabus
+
+This is a fictional course for trying Coursekin.
+
+Grading: weekly quizzes 20 percent, lab reports 40 percent,
+and the final exam 40 percent.
+
+Office hours: Tuesday, 2 to 3 pm.
+Final exam: June 11, 2027.
+
+The first topic is photosynthesis, including chloroplast structure,
+the light dependent reactions and the Calvin cycle.
+
+No late work policy is included in this sample syllabus.`;
+const get = id => document.getElementById(id);
+const question = get('question');
+const lines = syllabus.split('\n').map(text => {
+  const line = document.createElement('div');
+  line.className = 'line';
+  line.textContent = text;
+  get('lines').append(line);
+  return line;
+});
+const responses = [
+  ['40%', 'The final exam counts for 40 percent of your grade.', 5, 6],
+  ['Tuesday', 'Office hours run from 2 to 3 pm.', 8],
+  ['June 11, 2027', 'The syllabus lists this date for the final exam.', 9],
+  ['Policy missing', 'The syllabus gives no late work policy. Ask your instructor before submitting late.', 14],
+  ['', '', 5, 6]
+];
+const sliders = [...document.querySelectorAll('input[type=range]')];
+const weights = [...syllabus.matchAll(/(\d+) percent/g)].map(match => Number(match[1]));
+function render() {
+  const index = question.selectedIndex;
+  const compare = index === 2 && get('conflict').checked;
+  let [answer, detail, first, last = first] = responses[index];
+  if (compare) {
+    answer = 'Dates conflict';
+    detail = 'The syllabus says June 11, 2027. The schedule says June 18, 2027. Ask your instructor to confirm the date.';
+  }
+  if (index === 4) {
+    const points = sliders.map((input, i) => {
+      input.nextElementSibling.textContent = input.value + '%';
+      input.setAttribute('aria-valuetext', input.value + '%');
+      return input.valueAsNumber * weights[i];
+    });
+    // Sum hundredths before displaying percentages.
+    answer = points.reduce((sum, n) => sum + n, 0) / 100 + '%';
+    detail = points.map(n => n / 100).join(' + ') + ' = ' + answer + ' weighted grade';
+  }
+  get('answer').textContent = answer;
+  get('answer').classList.toggle('big', index === 0 || index === 4);
+  get('detail').textContent = detail;
+  get('bar').hidden = index !== 0;
+  get('calc').hidden = index !== 4;
+  get('grade').hidden = index === 4;
+  get('compare').hidden = index !== 2;
+  get('schedule').hidden = !compare;
+  lines.forEach((line, i) => line.classList.toggle('hit', i + 1 >= first && i + 1 <= last));
+  get('source').hash = 'L' + first + (last === first ? '' : '-L' + last);
+  get('jump').textContent = last === first ? 'Check line ' + first : 'Check lines ' + first + '–' + last;
+}
+function reset() {
+  question.selectedIndex = 0;
+  get('conflict').checked = false;
+  sliders.forEach(input => input.value = input.defaultValue);
+  render();
+}
+get('jump').onclick = () => {
+  const target = document.querySelector('.hit');
+  target.tabIndex = -1;
+  target.focus({preventScroll:true});
+  target.scrollIntoView({block:'center'});
+};
+get('grade').onclick = () => {
+  question.selectedIndex = 4;
+  render();
+  sliders[0].focus();
+};
+get('reset').onclick = reset;
+question.onchange = get('conflict').onchange = get('calc').oninput = render;
+reset();
+</script>
+</body>
+</html>
