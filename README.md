@@ -4,7 +4,7 @@
 
 **[Explore the Biology 101 syllabus](https://project-demos.alx21.chatgpt.site/coursekin/)** · [Demo source](https://github.com/agammann/coursekin/blob/main/docs/try-it.html)
 
-Coursekin helps you understand course material, practice a problem and check what your syllabus says. Its 1.0.3 source release includes three separate ways to study. Classes do not sync between them.
+Coursekin helps you understand course material, practice a problem and check what your syllabus says. Its 1.0.4 source release includes three separate ways to study. Classes do not sync between them.
 
 **[Open the browser workspace](https://coursekin.alx21.chatgpt.site)** · [Download](https://github.com/agammann/coursekin/releases/latest) · [Get help](https://github.com/agammann/coursekin/issues)
 

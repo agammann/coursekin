@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.4
+
+Ignore partial words at excerpt boundaries in browser search so a search for `pH` no longer matches fragments of `photosynthesis` or `graph`. Cited text stays unchanged. The plugin remains at 0.1.0.
+
 ## 1.0.3
 
 Keep both home links inside the local `web/index.html` preview. Show the saved answer alongside syllabus lines 5–6 and link to the matching lines from the README and interactive demo. The plugin remains at 0.1.0.
