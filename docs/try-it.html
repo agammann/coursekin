@@ -103,6 +103,7 @@ footer { color:var(--mute); flex-wrap:wrap }
       <option>When is the final exam?</option>
       <option>Can I turn in late work?</option>
       <option>What would my grade be?</option>
+      <option>Practice: Which topic comes first?</option>
     </select>
     <div aria-live="polite" aria-atomic="true">
       <h2 id="answer"></h2>
@@ -117,6 +118,14 @@ footer { color:var(--mute); flex-wrap:wrap }
       <label>Lab reports · 40%<input type="range" min="0" max="100" value="80"><span class="score" aria-hidden="true"></span></label>
       <label>Final exam · 40%<input type="range" min="0" max="100" value="80"><span class="score" aria-hidden="true"></span></label>
     </div>
+    <fieldset id="practice" hidden>
+      <legend>Practice question</legend>
+      <label><input type="radio" name="practice" value="photosynthesis"> Photosynthesis</label>
+      <label><input type="radio" name="practice" value="genetics"> Genetics</label>
+      <label><input type="radio" name="practice" value="ecology"> Ecology</label>
+      <button id="check-practice" type="button">Check answer</button>
+      <p id="practice-feedback" role="status"></p>
+    </fieldset>
     <div class="actions">
       <button id="jump"></button>
       <button id="grade">Try my scores</button>
@@ -165,7 +174,8 @@ const responses = [
   ['Tuesday', 'Office hours run from 2 to 3 pm.', 8],
   ['June 11, 2027', 'The syllabus lists this date for the final exam.', 9],
   ['Policy missing', 'The syllabus gives no late work policy. Ask your instructor before submitting late.', 14],
-  ['', '', 5, 6]
+  ['', '', 5, 6],
+  ['What will you study first?', 'Choose one topic and check your answer against the syllabus.', 11, 12]
 ];
 const sliders = [...document.querySelectorAll('input[type=range]')];
 const weights = [...syllabus.matchAll(/(\d+) percent/g)].map(match => Number(match[1]));
@@ -193,6 +203,7 @@ function render() {
   get('bar').hidden = index !== 0;
   get('calc').hidden = index !== 4;
   get('grade').hidden = index === 4;
+  get('practice').hidden = index !== 5;
   get('compare').hidden = index !== 2;
   get('schedule').hidden = !compare;
   lines.forEach((line, i) => line.classList.toggle('hit', i + 1 >= first && i + 1 <= last));
@@ -203,6 +214,8 @@ function reset() {
   question.selectedIndex = 0;
   get('conflict').checked = false;
   sliders.forEach(input => input.value = input.defaultValue);
+  document.querySelectorAll('input[name=practice]').forEach(input => input.checked = false);
+  get('practice-feedback').textContent = '';
   render();
 }
 get('jump').onclick = () => {
@@ -216,6 +229,13 @@ get('grade').onclick = () => {
   render();
   sliders[0].focus();
 };
+get('check-practice').onclick = () => {
+  const selected = document.querySelector('input[name=practice]:checked');
+  get('practice-feedback').textContent = !selected ? 'Choose an answer first.' :
+    selected.value === 'photosynthesis' ? 'Correct! Lines 11–12 list photosynthesis as the first topic.' :
+      'Not quite. Check lines 11–12 of the syllabus and try again.';
+};
+document.querySelectorAll('input[name=practice]').forEach(input => input.onchange = () => get('practice-feedback').textContent = '');
 get('reset').onclick = reset;
 question.onchange = get('conflict').onchange = get('calc').oninput = render;
 reset();
